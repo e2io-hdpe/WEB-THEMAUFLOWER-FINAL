@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Mau Flower</title>
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Times New Roman", Times, serif !important; }
+        body { background-color: #fff9fa; color: #333; }
+
+        /* HEADER */
+        header { background-color: #fdf1f3; display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.05); min-height: 90px; }
+        nav { flex: 1; display: flex; justify-content: flex-start; }
+        nav ul { display: flex; list-style: none; gap: 15px; }
+        nav ul li a { text-decoration: none; color: #555; font-weight: bold; font-size: 13px; text-transform: uppercase; white-space: nowrap; transition: 0.3s; }
+        nav ul li a:hover, nav ul li a.active-nav { color: #d63384; border-bottom: 2px solid #d63384; padding-bottom: 3px; }
+        
+        .logo { flex: 1; display: flex; flex-direction: column; align-items: center; color: #d9a044; font-weight: bold; text-align: center; font-size: 26px; }
+        .logo span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 2px; margin-top: 2px; }
+
+        .header-icons { flex: 1; display: flex; justify-content: flex-end; gap: 20px; align-items: center; }
+        .icon-item { cursor: pointer; color: #d9a044; position: relative; display: flex; align-items: center; transition: 0.3s; }
+        .icon-item:hover { color: #d63384; }
+        .cart-badge { position: absolute; top: -8px; right: -12px; background: #d63384; color: white; font-size: 10px; padding: 2px 5px; border-radius: 50%; }
+
+        /* USER MENU DROPDOWN */
+        .user-menu { position: absolute; top: 60px; right: 5%; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: none; flex-direction: column; overflow: hidden; z-index: 9999; min-width: 150px; }
+        .user-menu.active { display: flex; }
+        .user-menu p { padding: 10px 20px; background: #ffe4ec; color: #d63384; font-weight: bold; font-size: 14px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .user-menu a { padding: 10px 20px; text-decoration: none; color: #555; font-size: 14px; transition: 0.3s; }
+        .user-menu a:hover { background: #fff0f3; color: #d63384; }
+
+        /* HERO & FEATURES */
+        .hero { height: 500px; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.pexels.com/photos/17635081/pexels-photo-17635081.jpeg'); background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; text-align: center; padding: 0 20px; }
+        .hero h1 { font-size: 55px; margin-bottom: 15px; text-shadow: 2px 2px 6px rgba(0,0,0,0.5); line-height: 1.2; }
+        .hero p { font-size: 18px; max-width: 600px; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); margin-bottom: 30px; }
+        .btn-main { padding: 14px 35px; background-color: #d63384; color: white; border: none; border-radius: 30px; font-size: 17px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-main:hover { transform: scale(1.05); background-color: #b02a6b; }
+        
+        .features { display: flex; justify-content: space-around; padding: 40px 8%; background: white; border-bottom: 1px solid #f0f0f0; flex-wrap: wrap; gap: 20px; }
+        .feature-item { display: flex; align-items: center; gap: 15px; min-width: 200px; }
+        .feature-icon { color: #d9a044; flex-shrink: 0; }
+        .feature-text h3 { font-size: 15px; color: #333; margin-bottom: 2px; font-weight: bold; }
+        .feature-text p { font-size: 12px; color: #888; margin: 0; }
+
+        /* CATEGORIES & PRODUCTS */
+        .categories { display: flex; width: 100%; height: 500px; overflow: hidden; background-color: #fff; }
+        .category-item { flex: 1; position: relative; overflow: hidden; display: block; }
+        .category-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s; }
+        .category-item:hover img { transform: scale(1.1); }
+        .category-item::after { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.2); transition: 0.4s; z-index: 1; }
+        .category-item:hover::after { background-color: rgba(0, 0, 0, 0.4); }
+        .category-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2; text-align: center; width: 100%; }
+        .category-text h2 { font-size: 38px; color: #d9a044; font-weight: bold; text-transform: uppercase; letter-spacing: 3px; text-shadow: 2px 2px 5px rgba(0,0,0,0.6); }
+
+        .container { padding: 70px 8%; }
+        .title { text-align: center; font-size: 36px; margin-bottom: 50px; position: relative; color: #444; font-weight: bold; }
+        .title::after { content: ""; width: 70px; height: 3px; background: #d63384; position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 35px; }
+        .card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px rgba(0,0,0,0.06); transition: 0.4s; text-align: center; padding-bottom: 25px; border: 1px solid #f0f0f0; }
+        .card:hover { transform: translateY(-10px); }
+        .card img { width: 100%; height: 320px; object-fit: cover; }
+        .card h3 { margin: 20px 0 8px; font-size: 22px; color: #333; }
+        .card .price { color: #d63384; font-weight: bold; font-size: 20px; margin-bottom: 20px; }
+        .btn-buy { padding: 10px 25px; border: 2px solid #d63384; background: transparent; color: #d63384; border-radius: 25px; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .btn-buy:hover { background: #d63384; color: white; }
+
+        /* GIỎ HÀNG SIDEBAR */
+        .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1999; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .cart-overlay.show { opacity: 1; visibility: visible; }
+        .cart-sidebar { position: fixed; top: 0; right: -400px; width: 350px; height: 100vh; background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.1); transition: right 0.4s ease; z-index: 2000; display: flex; flex-direction: column; }
+        .cart-sidebar.open { right: 0; }
+        .cart-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .cart-header h2 { font-size: 20px; color: #d63384; margin: 0; }
+        .close-btn { font-size: 28px; background: none; border: none; cursor: pointer; color: #555; }
+        .cart-items { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; }
+        .cart-item { display: flex; align-items: center; gap: 15px; border-bottom: 1px solid #f0f0f0; padding-bottom: 15px; }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 14px; margin-bottom: 5px; color: #333; }
+        .cart-item-info p { color: #d63384; font-weight: bold; font-size: 13px; margin: 0; }
+        .btn-remove { color: #aaa; font-size: 12px; border: none; background: none; cursor: pointer; text-decoration: underline; margin-top: 5px; }
+        .btn-remove:hover { color: red; }
+        .cart-footer { padding: 20px; border-top: 1px solid #eee; background: #fff9fa; }
+
+        /* MODAL ĐĂNG NHẬP / ĐĂNG KÝ */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 999999; }
+        .modal.show { display: flex; }
+        .register-box { background: #fff; width: 90%; max-width: 500px; padding: 40px; border-radius: 12px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { transform: translateY(-20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close-modal-btn { position: absolute; top: 15px; right: 20px; font-size: 28px; cursor: pointer; color: #888; }
+        .close-modal-btn:hover { color: #d63384; }
+        .register-box h2 { font-size: 26px; color: #d63384; margin-bottom: 10px; }
+        .sub-text { color: #777; margin-bottom: 25px; font-size: 14px; }
+        .sub-text a { color: #d63384; text-decoration: none; font-weight: bold; }
+        .form-section-title { font-size: 15px; font-weight: bold; color: #555; border-bottom: 1px solid #eee; padding-bottom: 8px; margin: 20px 0 15px; text-transform: uppercase; }
+        .form-group { display: flex; flex-direction: column; margin-bottom: 15px; }
+        .form-group label { margin-bottom: 5px; font-size: 14px; color: #444; font-weight: bold; }
+        .form-group label span { color: #d63384; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; outline: none; transition: 0.3s; }
+        .form-group input:focus { border-color: #d63384; box-shadow: 0 0 5px rgba(214,51,132,0.2); }
+        .register-footer { display: flex; flex-direction: column; align-items: flex-end; gap: 15px; margin-top: 20px; }
+        .btn-continue { background-color: #d63384; color: white; padding: 12px 0; width: 100%; border: none; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-continue:hover { background-color: #b02a6b; }
+
+        /* NÚT LIÊN HỆ ĐỘNG (FAB) */
+        .fab-container { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; z-index: 9999; }
+        .fab-main { width: 60px; height: 60px; background: #d63384; color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 30px; cursor: pointer; box-shadow: 0 4px 10px rgba(214, 51, 132, 0.3); transition: 0.3s; }
+        .fab-main:hover { transform: scale(1.1); }
+        .fab-item { width: 50px; height: 50px; border-radius: 50%; display: none; justify-content: center; align-items: center; color: white; text-decoration: none; font-weight: bold; font-size: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: 0.3s; }
+        .fab-item.zalo { background: #d63384; }
+        .fab-item.mess { background: #d63384; }
+        .fab-item.phone { background: #d63384; font-size: 20px;}
+        .fab-container.active .fab-item { display: flex; animation: jumpIn 0.3s forwards; }
+        @keyframes jumpIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+        /* FOOTER */
+        .main-footer { background-color: #fff0f3; padding: 60px 8% 40px; border-top: 2px solid #ffe4e9; color: #555; text-align: center; }
+        .footer-logo { color: #d63384; font-size: 28px; font-weight: bold; margin-bottom: 40px; }
+        .footer-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; text-align: center; }
+        .footer-column h3 { color: #d63384; font-size: 14px; margin-bottom: 20px; }
+        .footer-column ul { list-style: none; }
+        .footer-column ul li { margin-bottom: 10px; font-size: 14px; }
+        .footer-column ul li a { text-decoration: none; color: #666; transition: 0.3s; }
+        .footer-column ul li a:hover { color: #d63384; }
+        .copyright-text { margin-top: 40px; font-size: 13px; border-top: 1px solid #ddd; padding-top: 20px; }
+        /* ==========================================
+           CSS CHI TIẾT SẢN PHẨM
+        ========================================== */
+        .detail-box { background: #fff; width: 95%; max-width: 900px; padding: 30px; border-radius: 12px; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: fadeIn 0.3s; max-height: 90vh; overflow-y: auto; }
+        .detail-content { display: flex; gap: 30px; margin-top: 10px; }
+        .detail-left { flex: 1; }
+        .detail-left img { width: 100%; height: auto; max-height: 500px; object-fit: cover; border-radius: 10px; border: 1px solid #eee; }
+        
+        .detail-right { flex: 1; display: flex; flex-direction: column; text-align: left; }
+        .detail-right h2 { font-size: 28px; color: #333; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
+        .detail-price-big { color: #d63384; font-size: 26px; font-weight: bold; margin-bottom: 5px; }
+        .vat-text { font-size: 13px; color: #777; font-style: italic; margin-bottom: 20px; }
+
+        .promo-box { margin-bottom: 20px; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+        .promo-tag { border: 1px dashed #d63384; color: #d63384; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; background: #fff0f3; }
+
+        .perks-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .perk-item { flex: 1; border: 1px solid #eee; padding: 10px; text-align: center; border-radius: 8px; font-size: 12px; color: #444; background: #fafafa; }
+        .perk-item strong { color: #333; display: block; margin-top: 3px; }
+
+        .store-box { margin-bottom: 30px; }
+        .store-box > strong { display: block; margin-bottom: 10px; font-size: 14px; }
+        .store-list { display: flex; gap: 15px; }
+        .store-item { flex: 1; border: 1px solid #eee; padding: 15px; border-radius: 8px; font-size: 13px; color: #555; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+        .store-item button { background: #ffe4ec; color: #d63384; border: none; padding: 5px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+
+        .add-action { display: flex; gap: 20px; align-items: center; margin-top: auto; border-top: 1px solid #eee; padding-top: 20px; }
+        .qty-box { font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 10px; }
+        .qty-box input { width: 50px; padding: 8px; border: 1px solid #ccc; border-radius: 5px; text-align: center; font-size: 16px; outline: none; }
+        .btn-detail-buy { flex: 1; background: #e65100; color: white; border: none; padding: 15px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+        .btn-detail-buy:hover { background: #bf360c; }
+
+        /* Điện thoại */
+        @media (max-width: 768px) { .detail-content { flex-direction: column; } .store-list { flex-direction: column; } }
+        /* ==========================================
+           TỐI ƯU HÓA GIAO DIỆN ĐIỆN THOẠI (RESPONSIVE)
+           ========================================== */
+        @media (max-width: 768px) {
+            /* 1. Sắp xếp lại Header cho gọn */
+            header {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+                height: auto;
+            }
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+            .header-icons {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+           /* Khung tìm kiếm tràn viền đẹp mắt */
+            .header-icons > div:not(.icon-item) {
+                flex: 1; 
+                min-width: 200px;
+                max-width: 100%;
+            }
+            
+            /* Trả lại kích thước gốc cho giỏ hàng để số ôm sát icon */
+            #cartIconBtn {
+                flex: none !important;
+                width: auto !important;
+            }
+            #searchInput { width: 85% !important; }
+            #searchSuggestions { width: 100% !important; right: auto; left: 0; }
+
+            /* 2. Banner chính (Hero) thu nhỏ chữ */
+            .hero { height: 400px; padding: 0 15px; }
+            .hero h1 { font-size: 32px; }
+            .hero p { font-size: 15px; }
+
+            /* 3. Khung 3 ảnh Danh mục xếp dọc thay vì nằm ngang */
+            .categories { height: auto; flex-direction: column; }
+            .category-item { height: 250px; width: 100%; }
+
+            /* 4. Lưới sản phẩm thành 2 cột cho dễ bấm */
+            .container { padding: 40px 5%; }
+            .product-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
+            .card img { height: 200px; }
+            .card h3 { font-size: 16px; margin-top: 10px; }
+            .card .price { font-size: 15px; margin-bottom: 15px; }
+            .btn-buy { padding: 8px 15px; font-size: 13px; }
+
+            /* 5. Căn chỉnh phần Tiện ích (Cam kết, Giao hỏa tốc) */
+            .features { padding: 30px 5%; flex-direction: column; gap: 25px; }
+            .feature-item { width: 100%; justify-content: flex-start; }
+
+            /* 6. Sidebar Giỏ hàng & Form Đăng nhập không bị tràn viền */
+            .cart-sidebar { width: 100%; max-width: 320px; }
+            #authModal > div { width: 90% !important; margin: 15vh auto !important; padding: 20px !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+       <nav>
+            <ul>
+                <li><a href="javascript:void(0)" onclick="filterProducts('all', this)" class="active-nav">Tất Cả</a></li>
+                <li><a href="javascript:void(0)" onclick="filterProducts('hoa-bo', this)">Hoa Bó</a></li>
+                <li><a href="javascript:void(0)" onclick="filterProducts('hoa-gio', this)">Hoa Giỏ</a></li>
+                <li><a href="javascript:void(0)" onclick="filterProducts('sinh-nhat', this)">Hoa Sinh Nhật</a></li>
+                <li><a href="javascript:void(0)" onclick="filterProducts('sale', this)">Sale</a></li>
+            </ul>
+        </nav>
+
+        <div class="logo"> 
+            THE MAU FLOWER
+            <span>Classic</span>
+        </div>
+
+        <div class="header-icons">
+            <span class="icon-item" id="userIconBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </span>
+            
+            <div id="userMenu" class="user-menu">
+                <p id="menuUsername" style="display: none;">Xin chào!</p>
+                <a href="#" id="menuLoginBtn">Đăng nhập</a>
+                <a href="#" id="menuRegBtn">Đăng ký</a>
+                <a href="#" id="menuLogoutBtn" style="display: none; color: red;">Đăng xuất</a>
+            </div>
+
+            <div style="display: flex; align-items: center; border-radius: 20px; padding: 4px 10px; background: #fff; border: 1px solid #ffe4e9; margin: 0 15px; position: relative;">
+                <input type="text" id="searchInput" placeholder="Tìm hoa..." style="border: none; outline: none; width: 120px; font-size: 13px; color: #555;">
+                <span class="icon-item" id="searchBtn" style="padding-left: 5px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+                
+                <div id="searchSuggestions" style="position: absolute; top: 110%; right: 0; width: 250px; background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); display: none; flex-direction: column; overflow: hidden; z-index: 1000; max-height: 300px; overflow-y: auto;"></div>
+            </div>
+
+            <div class="icon-item" id="cartIconBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                <span class="cart-badge" id="cartBadge">0</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>Gói Trọn Yêu Thương <br> Trao Tận Tâm Sức </h1>
+        <p>"Khơi nguồn cảm hứng từ sự thuần khiết. Những thiết kế hoa đương đại dành riêng cho những thông điệp vô giá."</p>
+        <button class="btn-main">Đặt Hoa Ngay</button>
+    </section>
+
+    <section class="features">
+        <div class="feature-item">
+            <div class="feature-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></div>
+            <div class="feature-text"><h3>Giao hoa hỏa tốc</h3><p>Giao nhanh trong 60-90 phút</p></div>
+        </div>
+        <div class="feature-item">
+            <div class="feature-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></div>
+            <div class="feature-text"><h3>Cam kết tươi mới</h3><p>Đổi hoa mới nếu không hài lòng</p></div>
+        </div>
+        <div class="feature-item">
+            <div class="feature-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg></div>
+            <div class="feature-text"><h3>Thanh toán tiện lợi</h3><p>Nhận hàng mới trả tiền (COD)</p></div>
+        </div>
+    </section>
+
+    <section class="categories">
+        <div class="category-item"><img src="https://images.pexels.com/photos/36171905/pexels-photo-36171905.jpeg" alt="Hoa Bó"><div class="category-text"><h2>HOA BÓ</h2></div></div>
+        <div class="category-item"><img src="https://images.pexels.com/photos/36431078/pexels-photo-36431078.jpeg" alt="Hoa Giỏ"><div class="category-text"><h2>HOA GIỎ</h2></div></div>
+        <div class="category-item"><img src="https://images.pexels.com/photos/35344404/pexels-photo-35344404.jpeg" alt="Hoa Cưới"><div class="category-text"><h2>HOA CƯỚI</h2></div></div>
+    </section>
+
+    <div class="container" id="featured-products">
+        <h2 class="title">Sản Phẩm Nổi Bật</h2>
+       <div class="product-grid" id="productGrid">
+            <p style="text-align: center; width: 100%; color: #888;">Đang yêu cầu dữ liệu từ Server...</p>
+       </div>
+    </div>
+
+    <footer class="main-footer">
+        <h2 class="footer-logo">THE MAU FLOWER</h2>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>THÔNG TIN LIÊN HỆ</h3>
+                <ul>
+                    <li>Store: Nhơn Trạch, Đồng Nai</li>
+                    <li>Hotline: 0366 077 111</li>
+                    <li>themauflower@gmail.com</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>DỊCH VỤ KHÁCH HÀNG</h3>
+                <ul>
+                    <li><a href="#">Khách hàng thân thiết</a></li>
+                    <li><a href="#">Chính sách đổi trả - bảo hành</a></li>
+                    <li><a href="#">Hướng dẫn bảo quản hoa tươi</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright-text">COPYRIGHT © 2026 THE MAU FLOWER ® ALL RIGHT RESERVED</div>
+    </footer>
+
+    <div id="cartOverlay" class="cart-overlay"></div>
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>Giỏ Hàng Của Bạn</h2>
+            <button id="closeCartBtn" class="close-btn">&times;</button>
+        </div>
+        <div id="cartItemsList" class="cart-items">
+            <p style="text-align: center; color: #999; margin-top: 50px;">Giỏ hàng đang trống 🌸</p>
+        </div>
+        <div class="cart-footer">
+            <h3>Tổng cộng: <span id="cartTotal">0</span> VNĐ</h3>
+            <button class="btn-main" style="width: 100%; margin-top: 15px;" onclick="thucHienThanhToan()">Thanh Toán Ngay</button>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="register-box">
+            <span class="close-modal-btn" onclick="document.getElementById('registerModal').classList.remove('show')">&times;</span>
+            <h2>Đăng ký tài khoản</h2>
+            <p class="sub-text">Nếu bạn đã có tài khoản, vui lòng <a href="#" id="goLogin">Đăng nhập tại đây</a>.</p>
+            <form onsubmit="return false;">
+                <div class="form-group"><label><span>*</span> Họ tên</label><input type="text" id="regName" placeholder="Họ tên"></div>
+                <div class="form-group"><label><span>*</span> Tên đăng nhập</label><input type="text" id="regUsername" placeholder="Tên đăng nhập mới"></div>
+                <div class="form-group"><label><span>*</span> Mật khẩu</label><input type="password" id="regPass" placeholder="Mật khẩu"></div>
+                <p id="regMessage" style="color:red; font-size:13px; font-weight:bold;"></p>
+                <div class="register-footer">
+                    <button type="button" class="btn-continue" onclick="thucHienDangKy()">Đăng ký</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="register-box">
+            <span class="close-modal-btn" onclick="document.getElementById('loginModal').classList.remove('show')">&times;</span>
+            <h2>Đăng nhập</h2>
+            <p class="sub-text">Nếu bạn chưa có tài khoản, vui lòng <a href="#" id="goRegister">Đăng ký tại đây</a>.</p>
+            <form onsubmit="return false;">
+                <div class="form-group">
+                    <label><span>*</span> Tên đăng nhập</label>
+                    <input type="text" id="logEmail" placeholder="Nhập username (VD: admin)">
+                </div>
+                <div class="form-group">
+                    <label><span>*</span> Mật khẩu</label>
+                    <input type="password" id="logPass" placeholder="Nhập mật khẩu (VD: 123)">
+                </div>
+                <p id="logMessage" style="color:red; font-size:13px; font-weight:bold;"></p>
+                <div class="register-footer">
+                    <label class="agree-text"><input type="checkbox"> Ghi nhớ đăng nhập</label>
+                    <button type="button" id="btnLoginApi" class="btn-continue" onclick="thucHienDangNhap()">Đăng nhập</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="fab-container" id="fabMenu">
+        <div class="fab-main" onclick="document.getElementById('fabMenu').classList.toggle('active')">⋯</div>
+        <a href="https://zalo.me/0366077111" target="_blank" class="fab-item zalo">Zalo</a>
+        <a href="#" target="_blank" class="fab-item mess">Mess</a>
+        <a href="tel:0366077111" class="fab-item phone">☎</a>
+    </div>
+    <div id="productDetailModal" class="modal">
+        <div class="detail-box">
+            <span class="close-modal-btn" onclick="closeProductModal()">&times;</span>
+            
+            <div class="detail-content">
+                <div class="detail-left">
+                    <img id="detailImg" src="" alt="Hoa chi tiết">
+                </div>
+                
+                <div class="detail-right">
+                    <h2 id="detailTitle">Tên Bó Hoa</h2>
+                    <p class="detail-price-big"><span id="detailPrice">0 VNĐ</span></p>
+                    <p class="vat-text">Giá đã bao gồm 8% VAT</p>
+
+                    <div class="promo-box">
+                        <strong>Khuyến mãi:</strong>
+                        <span class="promo-tag">Giảm 50K</span>
+                        <span class="promo-tag">Giảm 25K</span>
+                        <span class="promo-tag">Giảm 10%</span>
+                    </div>
+
+                    <div class="perks-box">
+                        <div class="perk-item">🛵 Giao hoa<br><strong>MIỄN PHÍ</strong></div>
+                        <div class="perk-item">💌 Tặng kèm<br><strong>THIỆP/BANNER</strong></div>
+                        <div class="perk-item">⚡ Giao nhanh<br><strong>60 PHÚT</strong></div>
+                    </div>
+
+                    <div class="store-box">
+                        <strong>Mua tại cửa hàng:</strong>
+                      <div class="store-list">
+                        <div class="store-item">
+                            <p>125 Hai Bà Trưng, Phường Bến Nghé, Quận 1, TP.HCM</p>
+                            <button>📞 028.7109.8888</button>
+                        </div>
+                        <div class="store-item">
+                            <p>45 Thái Hà, Phường Trung Liệt, Quận Đống Đa, Hà Nội</p>
+                            <button>📞 024.7106.6666</button>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div class="add-action">
+                        <div class="qty-box">
+                            Số lượng <input type="number" id="detailQty" value="1" min="1">
+                        </div>
+                        <button class="btn-detail-buy" onclick="addDetailToCart()">🛒 ĐẶT HOA NGAY</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="WEB-THEMAUFLOWER.js"></script>
+</body>
+</html>
